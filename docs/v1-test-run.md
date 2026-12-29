@@ -97,10 +97,17 @@ Both APKs passed `apksigner verify` using APK Signature Scheme v2. The AAB passe
 | `outputs/sloth-v1-release.aab` | 47,729,558 bytes | `44be3a09cbe9706f2f88f732349c1724fa45df86758f01ec1be68e839779a841` |
 
 `aapt dump badging` confirmed the package, label, version, min/target SDK, and launcher resource. The APKs and AAB use the debug signing key for local testing; they are not production Play uploads.
+These hashes record the earlier verification run. The release APK/AAB still exist and match these hashes; the debug APK is currently absent, as noted below.
 
-## Device smoke test handoff
+Read-only recheck after the Figma revision: both release archives pass `unzip -t`; `jarsigner -verify` reports the AAB signature as verified, with the expected self-signed debug certificate trust-chain warning. The files still match the recorded release hashes. No build was run or modified.
 
-The user chose to run the device/emulator smoke test. It has **not** been performed here. Install the debug build and check:
+## User smoke test and design follow-up
+
+The user ran the Android smoke test on the earlier build on 2026-11-10 and reported a visual mismatch with the intended design. They specified light mode only and reported that the left top action fails when the keyboard is open; the right top action opens the reset confirmation but the two top actions do not have useful, distinct roles.
+
+The Figma rework is now in *Sloth — Liquid Glass V1 Experience* in the user's private Figma Drafts. It covers onboarding, pending/completed/skipped home, goal edit/reset, local save recovery, and a future-only auth concept. The updated design has not been applied to Flutter because the user asked to hold build changes.
+
+The debug APK is currently missing from both `outputs/sloth-v1-debug.apk` and `build/app/outputs/flutter-apk/app-debug.apk`. The release APK and AAB remain from the earlier design. After build work resumes, create a new debug APK and repeat this checklist on the revised app:
 
 ```sh
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
@@ -121,7 +128,7 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
 - The visual theme is light-only. The app uses Flutter/Cupertino system typography rather than bundling licensed SF Pro font files.
 - The archive had no exported Figma assets; the Android launcher mark is a native vector recreation.
 - Local-storage error UI is implemented, but shared-preferences failures are not injected in automated tests.
-- Emulator/device rendering and interaction remain for the user’s smoke test.
+- The previous design failed the user’s visual smoke-test expectations. Revised Flutter rendering and interaction still need a new build and a repeat device smoke test.
 - Release APK/AAB use debug signing. Configure a private production upload key before Play submission.
 
 ## Google Play release preparation checklist
